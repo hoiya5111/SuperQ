@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ระบบเรียกคิว</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #16222A, #3A6073);
+            color: white;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 50px;
+            margin-bottom: 25px;
+        }
+
+        .display {
+            background: rgba(0,0,0,0.4);
+            padding: 50px 90px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0,0,0,0.7);
+            margin-bottom: 35px;
+        }
+
+        .queue {
+            font-size: 150px;
+            font-weight: bold;
+            color: #ffd966;
+        }
+
+        .counter {
+            font-size: 55px;
+            margin-top: 15px;
+        }
+
+        .control {
+            background: rgba(255,255,255,0.15);
+            padding: 25px 35px;
+            border-radius: 18px;
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+
+        input {
+            font-size: 22px;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            width: 150px;
+            text-align: center;
+        }
+
+        button {
+            font-size: 22px;
+            padding: 12px 25px;
+            border-radius: 12px;
+            border: none;
+            background: #ffd966;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #fff1a8;
+        }
+    </style>
+</head>
+<body>
+
+<h1>SuperQ</h1>
+
+<div class="display">
+    <div class="queue" id="showQueue">-</div>
+    <div class="counter" id="showCounter">ช่อง -</div>
+</div>
+
+<div class="control">
+    <input id="queueInput" placeholder="เลขคิว" autofocus>
+    <input id="counterInput" placeholder="ช่อง">
+    <button onclick="callQueue()">เรียกคิว</button>
+</div>
+
+<script>
+    let femaleVoice = null;
+
+    function loadVoices() {
+        const voices = speechSynthesis.getVoices();
+        femaleVoice = voices.find(v =>
+            v.lang === 'th-TH' &&
+            (v.name.toLowerCase().includes('female') || v.name.includes('หญิง'))
+        ) || voices.find(v => v.lang === 'th-TH');
+    }
+
+    speechSynthesis.onvoiceschanged = loadVoices;
+
+    function callQueue() {
+        const queue = queueInput.value.trim();
+        const counter = counterInput.value.trim();
+
+        if (!queue || !counter) {
+            alert("กรุณากรอกเลขคิวและช่องรับ");
+            return;
+        }
+
+        showQueue.textContent = queue;
+        showCounter.textContent = "ช่อง " + counter;
+
+        speak(queue, counter);
+
+        // เคลียร์ช่อง + โฟกัสกลับ
+        queueInput.value = "";
+        queueInput.focus();
+    }
+
+    function speak(queue, counter) {
+        const text = `ขอเชิญหมายเลข ${queue} ที่ช่อง ${counter}`;
+        const msg = new SpeechSynthesisUtterance(text);
+
+        msg.lang = "th-TH";
+        msg.voice = femaleVoice;
+        msg.rate = 0.6;    // ⭐ ช้ามาก
+        msg.pitch = 1.5;  // ⭐ โทนผู้หญิง
+        msg.volume = 1;
+
+        speechSynthesis.cancel();
+        speechSynthesis.speak(msg);
+    }
+
+    // ⭐ กด Enter เรียกคิว
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            callQueue();
+        }
+    });
+</script>
+
+</body>
+</html>
